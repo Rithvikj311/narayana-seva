@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Narayana Seva — Community Food Donation</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            saffron: {
+              50: '#fff8f1',
+              100: '#ffecd6',
+              500: '#ea580c',
+              600: '#c2410c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN for Admin Pie Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Ultra-minimalist crisp styling */
+    body {
+      background-color: #fafafa;
+      color: #111827;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth subtle view transitions */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* Hide scrollbar for horizontal mobile nav if needed */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Selected card highlight for Volunteer role */
+    .role-option-selected {
+      border-color: #111827 !important;
+      background-color: #f9fafb !important;
+      box-shadow: 0 0 0 1px #111827;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Mark -->
+      <button
+        type="button"
+        onclick="switchTab('home')"
+        class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0"
+      >
+        <div class="w-9 h-9 rounded-xl bg-gray-900 text-white flex items-center justify-center shadow-sm group-hover:bg-saffron-500 transition-colors">
+          <!-- Minimalist Bowl / Seva SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16a8 8 0 01-16 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7c0-1.1.9-2 2-2m4 2c0-1.1.9-2 2-2M6 20h12" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="block text-sm sm:text-base font-bold tracking-tight text-gray-900">Narayana Seva</span>
+          <span class="hidden sm:block text-[11px] text-gray-500 font-medium">Food Donation Drive</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden sm:flex items-center gap-1 bg-gray-100 p-1 rounded-xl" aria-label="Primary navigation">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all">Home</button>
+        <button data-tab="admin" onclick="switchTab('admin')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all">Admin</button>
+        <button data-tab="donor" onclick="switchTab('donor')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all">Donor</button>
+        <button data-tab="volunteer" onclick="switchTab('volunteer')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all">Volunteer</button>
+      </nav>
+
+      <!-- Session Status Indicator (Shown when logged in) -->
+      <div id="header-session" class="flex items-center gap-2 shrink-0"></div>
+    </div>
+
+    <!-- Mobile Navigation Tabs -->
+    <nav class="sm:hidden border-t border-gray-100 bg-white px-2 py-1.5 flex items-center justify-around gap-1 no-scrollbar overflow-x-auto" aria-label="Mobile navigation">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-tab-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-center transition-all">Home</button>
+      <button data-tab="admin" onclick="switchTab('admin')" class="nav-tab-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-center transition-all">Admin</button>
+      <button data-tab="donor" onclick="switchTab('donor')" class="nav-tab-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-center transition-all">Donor</button>
+      <button data-tab="volunteer" onclick="switchTab('volunteer')" class="nav-tab-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-center transition-all">Volunteer</button>
+    </nav>
+  </header>
+
+  <!-- Inline Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="view-enter space-y-6"></section>
+
+    <!-- ==================== ADMIN VIEW ==================== -->
+    <section id="view-admin" class="hidden view-enter space-y-6"></section>
+
+    <!-- ==================== DONOR VIEW ==================== -->
+    <section id="view-donor" class="hidden view-enter space-y-6"></section>
+
+    <!-- ==================== VOLUNTEER VIEW ==================== -->
+    <section id="view-volunteer" class="hidden view-enter space-y-6"></section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-gray-200 bg-white mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+      <p><span class="font-semibold text-gray-700">Narayana Seva</span> &middot; Packed Food Donation &amp; Distribution</p>
+      <p>Local demo powered by browser <code class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 font-mono">localStorage</code> &middot; Ready for GitHub Pages</p>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       STORAGE KEYS & DEFAULT DEMO DATA
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      DRIVE: 'ns_active_drive',
+      DONORS: 'ns_donors_list',
+      VOLUNTEERS: 'ns_volunteers_list',
+      SESSIONS: 'ns_auth_sessions'
+    };
+
+    const DEFAULT_DRIVE = {
+      date: '2026-12-27',
+      targetPackets: 300
+    };
+
+    const DEFAULT_DONORS = [
+      {
+        id: 'd-1',
+        name: 'Ramesh Kumar',
+        phone: '9876543210',
+        packets: 100,
+        createdAt: '2026-12-18T10:15:00Z'
+      },
+      {
+        id: 'd-2',
+        name: 'Priya Nair',
+        phone: '9123456780',
+        packets: 50,
+        createdAt: '2026-12-18T14:30:00Z'
+      }
+    ];
+
+    const DEFAULT_VOLUNTEERS = [
+      {
+        id: 'v-1',
+        name: 'Karthik S',
+        phone: '9988776655',
+        role: 'Packing Only',
+        createdAt: '2026-12-18T11:00:00Z'
+      },
+      {
+        id: 'v-2',
+        name: 'Ananya Rao',
+        phone: '9001122334',
+        role: 'Food Distribution Only',
+        createdAt: '2026-12-18T16:45:00Z'
+      }
+    ];
+
+    /* Runtime UI State */
+    let activeTab = 'home';
+    let pieChartInstance = null;
+
+    // Temporary OTP state per role while logging in
+    const otpState = {
+      admin: { sent: false, code: '', name: 'Admin', phone: '' },
+      donor: { sent: false, code: '', name: '', phone: '' },
+      volunteer: { sent: false, code: '', name: '', phone: '' }
+    };
+
+    // Temporary selected volunteer role before submit
+    let selectedVolunteerRole = 'Packing Only';
+
+    /* =========================================================================
+       LOCAL STORAGE HELPERS
+       ========================================================================= */
+    function initDemoDataIfEmpty() {
+      if (!localStorage.getItem(STORAGE_KEYS.DRIVE)) {
+        localStorage.setItem(STORAGE_KEYS.DRIVE, JSON.stringify(DEFAULT_DRIVE));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.DONORS)) {
+        localStorage.setItem(STORAGE_KEYS.DONORS, JSON.stringify(DEFAULT_DONORS));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.VOLUNTEERS)) {
+        localStorage.setItem(STORAGE_KEYS.VOLUNTEERS, JSON.stringify(DEFAULT_VOLUNTEERS));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.SESSIONS)) {
+        localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify({ admin: null, donor: null, volunteer: null }));
+      }
+    }
+
+    function getDrive() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.DRIVE)) || DEFAULT_DRIVE;
+      } catch {
+        return DEFAULT_DRIVE;
+      }
+    }
+
+    function saveDrive(drive) {
+      localStorage.setItem(STORAGE_KEYS.DRIVE, JSON.stringify(drive));
+    }
+
+    function getDonors() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.DONORS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDonors(donors) {
+      localStorage.setItem(STORAGE_KEYS.DONORS, JSON.stringify(donors));
+    }
+
+    function getVolunteers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.VOLUNTEERS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveVolunteers(volunteers) {
+      localStorage.setItem(STORAGE_KEYS.VOLUNTEERS, JSON.stringify(volunteers));
+    }
+
+    function getSessions() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSIONS)) || { admin: null, donor: null, volunteer: null };
+      } catch {
+        return { admin: null, donor: null, volunteer: null };
+      }
+    }
+
+    function setRoleSession(role, userObj) {
+      const sessions = getSessions();
+      sessions[role] = userObj;
+      localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+    }
+
+    function getMetrics() {
+      const drive = getDrive();
+      const donors = getDonors();
+      const volunteers = getVolunteers();
+      const target = Math.max(0, Number(drive.targetPackets) || 0);
+      const donated = donors.reduce((sum, d) => sum + (Number(d.packets) || 0), 0);
+      const remaining = Math.max(0, target - donated);
+      const percent = target > 0 ? Math.min(100, Math.round((donated / target) * 1000) / 10) : 0;
+
+      return {
+        date: drive.date,
+        target,
+        donated,
+        remaining,
+        percent,
+        remainingPercent: Math.max(0, Math.round((100 - percent) * 10) / 10),
+        totalDonors: donors.length,
+        totalVolunteers: volunteers.length
+      };
+    }
+
+    /* =========================================================================
+       UTILITY FUNCTIONS
+       ========================================================================= */
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return 'Not scheduled';
+      try {
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-IN', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      } catch {
+        return isoDate;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-800',
+        error: 'bg-red-600 text-white border-red-700',
+        info: 'bg-gray-900 text-white border-gray-800'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    /* =========================================================================
+       NAVIGATION & HEADER SESSION BADGE
+       ========================================================================= */
+    function switchTab(tab) {
+      activeTab = tab;
+      ['home', 'admin', 'donor', 'volunteer'].forEach((t) => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+
+      // Update Desktop Tab Styles
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = `nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+          isActive
+            ? 'bg-white text-gray-900 shadow-sm'
+            : 'text-gray-600 hover:text-gray-900'
+        }`;
+      });
+
+      // Update Mobile Tab Styles
+      document.querySelectorAll('.nav-tab-mobile').forEach((btn) => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = `nav-tab-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-center transition-all ${
+          isActive
+            ? 'bg-gray-900 text-white'
+            : 'text-gray-600 hover:bg-gray-100'
+        }`;
+      });
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHeaderSession() {
+      const container = document.getElementById('header-session');
+      const sessions = getSessions();
+      const roleForBadge = activeTab !== 'home' ? activeTab : null;
+      const activeUser = roleForBadge ? sessions[roleForBadge] : null;
+
+      if (!activeUser) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const roleLabel = roleForBadge.charAt(0).toUpperCase() + roleForBadge.slice(1);
+      container.innerHTML = `
+        <div class="flex items-center gap-2">
+          <div class="hidden md:flex flex-col items-end leading-tight">
+            <span class="text-xs font-semibold text-gray-900">${escapeHtml(activeUser.name)} <span class="text-gray-400 font-normal">&middot; ${roleLabel}</span></span>
+            <span class="text-[11px] text-gray-500">+91 ${escapeHtml(activeUser.phone)}</span>
+          </div>
+          <button
+            type="button"
+            onclick="handleLogout('${roleForBadge}')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 transition-colors"
+          >
+            Logout
+          </button>
+        </div>
+      `;
+    }
+
+    function handleLogout(role) {
+      setRoleSession(role, null);
+      otpState[role] = { sent: false, code: '', name: role === 'admin' ? 'Admin' : '', phone: '' };
+      showToast(`Logged out from ${role.charAt(0).toUpperCase() + role.slice(1)} portal.`, 'info');
+      renderAll();
+    }
+
+    /* =========================================================================
+       REUSABLE MOBILE + OTP LOGIN COMPONENT
+       ========================================================================= */
+    function renderOtpLoginCard(role) {
+      const meta = {
+        admin: {
+          title: 'Admin Login',
+          subtitle: 'Manage the active food drive, target packets, and view donor/volunteer reports.',
+          nameRequired: false,
+          defaultName: 'Admin',
+          badge: 'Organizer Access'
+        },
+        donor: {
+          title: 'Donor Login',
+          subtitle: 'Sign in with your mobile number to pledge packed food for the upcoming drive.',
+          nameRequired: true,
+          defaultName: '',
+          badge: 'Community Donor'
+        },
+        volunteer: {
+          title: 'Volunteer Login',
+          subtitle: 'Choose whether you will help with packing food packets or distribution.',
+          nameRequired: true,
+          defaultName: '',
+          badge: 'Seva Volunteer'
+        }
+      }[role];
+
+      const st = otpState[role];
+      const nameValue = st.name || meta.defaultName;
+
+      return `
+        <div class="max-w-md mx-auto bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <div class="mb-6">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-saffron-50 text-saffron-600 border border-saffron-100 mb-3">
+              ${meta.badge}
+            </span>
+            <h2 class="text-xl font-bold tracking-tight text-gray-900">${meta.title}</h2>
+            <p class="text-sm text-gray-500 mt-1 leading-relaxed">${meta.subtitle}</p>
+          </div>
+
+          <form onsubmit="handleVerifyOtp(event, '${role}')" class="space-y-4">
+            <!-- Full Name -->
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1.5" for="${role}-name">
+                Full Name ${meta.nameRequired ? '<span class="text-red-500">*</span>' : '<span class="text-gray-400 font-normal">(optional)</span>'}
+              </label>
+              <input
+                id="${role}-name"
+                type="text"
+                value="${escapeHtml(nameValue)}"
+                ${meta.nameRequired ? 'required' : ''}
+                ${st.sent ? 'readonly' : ''}
+                placeholder="Enter your full name"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition-all"
+              />
+            </div>
+
+            <!-- 10-Digit Mobile Number -->
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1.5" for="${role}-phone">
+                Mobile Number <span class="text-red-500">*</span>
+              </label>
+              <div class="flex items-stretch">
+                <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-gray-200 bg-gray-100 text-xs font-semibold text-gray-600">
+                  +91
+                </span>
+                <input
+                  id="${role}-phone"
+                  type="tel"
+                  inputmode="numeric"
+                  maxlength="10"
+                  value="${escapeHtml(st.phone)}"
+                  ${st.sent ? 'readonly' : ''}
+                  placeholder="10-digit mobile number"
+                  class="flex-1 px-3.5 py-2.5 rounded-r-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition-all"
+                />
+              </div>
+            </div>
+
+            <!-- Send OTP Button -->
+            ${!st.sent ? `
+              <button
+                type="button"
+                onclick="handleSendOtp('${role}')"
+                class="w-full py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition-colors shadow-sm"
+              >
+                Send OTP
+              </button>
+            ` : `
+              <!-- Subtle Inline Demo OTP Notice -->
+              <div class="p-3 rounded-xl bg-saffron-50 border border-saffron-100 flex items-center justify-between gap-2">
+                <div class="text-xs text-saffron-600">
+                  <span class="font-semibold">Demo OTP:</span>
+                  <span class="font-mono font-bold text-sm tracking-widest ml-1">${st.code}</span>
+                  <span class="block text-[11px] text-gray-500 mt-0.5">Any 4-digit OTP is accepted for this demo.</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="resetOtpForm('${role}')"
+                  class="text-xs font-medium text-gray-600 underline hover:text-gray-900 shrink-0"
+                >
+                  Change
+                </button>
+              </div>
+
+              <!-- 4-Digit OTP Input -->
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5" for="${role}-otp">
+                  Enter 4-Digit OTP <span class="text-red-500">*</span>
+                </label>
+                <input
+                  id="${role}-otp"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="4"
+                  required
+                  placeholder="• • • •"
+                  value="${st.code}"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-center text-lg font-mono tracking-[0.5em] text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition-all"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition-colors shadow-sm"
+              >
+                Verify &amp; Login
+              </button>
+            `}
+
+            <p id="${role}-login-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2"></p>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleSendOtp(role) {
+      const nameInput = document.getElementById(`${role}-name`);
+      const phoneInput = document.getElementById(`${role}-phone`);
+      const errEl = document.getElementById(`${role}-login-error`);
+
+      const name = (nameInput?.value || '').trim();
+      const phone = (phoneInput?.value || '').replace(/\D/g, '');
+
+      if (role !== 'admin' && !name) {
+        errEl.textContent = 'Please enter your full name.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!/^\d{10}$/.test(phone)) {
+        errEl.textContent = 'Please enter a valid 10-digit mobile number.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const demoCode = String(Math.floor(1000 + Math.random() * 9000));
+      otpState[role] = {
+        sent: true,
+        code: demoCode,
+        name: name || 'Admin',
+        phone
+      };
+
+      showToast(`Demo OTP sent to +91 ${phone}: ${demoCode}`, 'info');
+      renderAll();
+    }
+
+    function resetOtpForm(role) {
+      otpState[role].sent = false;
+      otpState[role].code = '';
+      renderAll();
+    }
+
+    function handleVerifyOtp(event, role) {
+      event.preventDefault();
+      const otpInput = document.getElementById(`${role}-otp`);
+      const errEl = document.getElementById(`${role}-login-error`);
+      const entered = (otpInput?.value || '').replace(/\D/g, '');
+
+      if (!/^\d{4}$/.test(entered)) {
+        errEl.textContent = 'Please enter a valid 4-digit OTP.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const { name, phone } = otpState[role];
+      setRoleSession(role, { name, phone, loggedInAt: new Date().toISOString() });
+      showToast(`Welcome, ${name}! Logged in as ${role}.`, 'success');
+      renderAll();
+    }
+
+    /* =========================================================================
+       1. HOME VIEW
+       ========================================================================= */
+    function renderHome() {
+      const m = getMetrics();
+      const el = document.getElementById('view-home');
+      const isComplete = m.target > 0 && m.remaining === 0;
+
+      el.innerHTML = `
+        <!-- Hero Overview Card -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-gray-100">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                isComplete
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-saffron-50 text-saffron-600 border border-saffron-100'
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${isComplete ? 'bg-emerald-500' : 'bg-saffron-500'}"></span>
+                ${isComplete ? 'Drive Target Reached' : 'Active Food Drive'}
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 mt-3">
+                Serving Packed Food with Dignity
+              </h1>
+              <p class="text-sm text-gray-500 mt-1">
+                Scheduled Drive Date: <span class="font-semibold text-gray-800">${escapeHtml(formatDisplayDate(m.date))}</span>
+              </p>
+            </div>
+            <div class="sm:text-right shrink-0">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Completion</span>
+              <p class="text-3xl sm:text-4xl font-bold tracking-tight ${isComplete ? 'text-emerald-600' : 'text-gray-900'}">
+                ${m.percent}%
+              </p>
+            </div>
+          </div>
+
+          <!-- Minimalist Progress Bar -->
+          <div class="py-6">
+            <div class="flex items-center justify-between text-xs font-medium text-gray-500 mb-2">
+              <span><strong class="text-gray-900">${m.donated}</strong> packets donated so far</span>
+              <span>Target: <strong class="text-gray-900">${m.target}</strong> packets</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-gray-100 overflow-hidden">
+              <div
+                class="h-full rounded-full transition-all duration-500 ${isComplete ? 'bg-emerald-500' : 'bg-saffron-500'}"
+                style="width: ${m.percent}%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Quick Drive Metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="rounded-xl bg-gray-50 border border-gray-100 p-4">
+              <span class="text-xs text-gray-500 font-medium">Drive Date</span>
+              <p class="text-sm font-bold text-gray-900 mt-1">${escapeHtml(formatDisplayDate(m.date))}</p>
+            </div>
+            <div class="rounded-xl bg-gray-50 border border-gray-100 p-4">
+              <span class="text-xs text-gray-500 font-medium">Target Packets</span>
+              <p class="text-xl font-bold text-gray-900 mt-0.5">${m.target}</p>
+            </div>
+            <div class="rounded-xl bg-gray-50 border border-gray-100 p-4">
+              <span class="text-xs text-gray-500 font-medium">Donated So Far</span>
+              <p class="text-xl font-bold text-emerald-600 mt-0.5">${m.donated}</p>
+            </div>
+            <div class="rounded-xl bg-gray-50 border border-gray-100 p-4">
+              <span class="text-xs text-gray-500 font-medium">Remaining Needed</span>
+              <p class="text-xl font-bold text-saffron-600 mt-0.5">${m.remaining}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role Portal Cards -->
+        <div>
+          <h2 class="text-sm font-semibold text-gray-700 mb-3 px-1">Choose Your Portal</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Donor Card -->
+            <button
+              type="button"
+              onclick="switchTab('donor')"
+              class="text-left bg-white border border-gray-200 hover:border-gray-900 rounded-2xl p-5 shadow-sm hover:shadow transition-all group"
+            >
+              <div class="w-10 h-10 rounded-xl bg-saffron-50 text-saffron-600 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                </svg>
+              </div>
+              <h3 class="text-base font-bold text-gray-900">Donate Packets</h3>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                Pledge packed food for the drive. Currently ${m.remaining} packets remaining.
+              </p>
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-gray-900 mt-4 group-hover:translate-x-0.5 transition-transform">
+                Open Donor Portal &rarr;
+              </span>
+            </button>
+
+            <!-- Volunteer Card -->
+            <button
+              type="button"
+              onclick="switchTab('volunteer')"
+              class="text-left bg-white border border-gray-200 hover:border-gray-900 rounded-2xl p-5 shadow-sm hover:shadow transition-all group"
+            >
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+                </svg>
+              </div>
+              <h3 class="text-base font-bold text-gray-900">Join as Volunteer</h3>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                Opt for either Packing Only or Food Distribution Only for this drive.
+              </p>
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-gray-900 mt-4 group-hover:translate-x-0.5 transition-transform">
+                Open Volunteer Portal &rarr;
+              </span>
+            </button>
+
+            <!-- Admin Card -->
+            <button
+              type="button"
+              onclick="switchTab('admin')"
+              class="text-left bg-white border border-gray-200 hover:border-gray-900 rounded-2xl p-5 shadow-sm hover:shadow transition-all group"
+            >
+              <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-800 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
+                </svg>
+              </div>
+              <h3 class="text-base font-bold text-gray-900">Admin Dashboard</h3>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                Set drive date &amp; target, inspect pie chart progress, and view all rosters.
+              </p>
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-gray-900 mt-4 group-hover:translate-x-0.5 transition-transform">
+                Open Admin Portal &rarr;
+              </span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       2. ADMIN VIEW
+       ========================================================================= */
+    function renderAdmin() {
+      const el = document.getElementById('view-admin');
+      const session = getSessions().admin;
+
+      if (!session) {
+        el.innerHTML = renderOtpLoginCard('admin');
+        return;
+      }
+
+      const m = getMetrics();
+      const donors = getDonors();
+      const volunteers = getVolunteers();
+
+      el.innerHTML = `
+        <!-- Top Header Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-gray-900">Admin Dashboard</h1>
+            <p class="text-sm text-gray-500">Manage drive target, track donated percentage, and oversee donors &amp; volunteers.</p>
+          </div>
+          <button
+            type="button"
+            onclick="handleResetDemoData()"
+            class="self-start sm:self-center px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-200 bg-white text-gray-500 hover:text-red-600 hover:border-red-200 transition-colors"
+          >
+            Reset Demo Data
+          </button>
+        </div>
+
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Target Packets</span>
+            <p class="text-2xl font-bold text-gray-900 mt-1">${m.target}</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Donated</span>
+            <p class="text-2xl font-bold text-emerald-600 mt-1">${m.donated}</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Remaining</span>
+            <p class="text-2xl font-bold text-saffron-600 mt-1">${m.remaining}</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Total Donors</span>
+            <p class="text-2xl font-bold text-gray-900 mt-1">${m.totalDonors}</p>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Total Volunteers</span>
+            <p class="text-2xl font-bold text-gray-900 mt-1">${m.totalVolunteers}</p>
+          </div>
+        </div>
+
+        <!-- Drive Setup + Pie Chart Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Drive Setup Form -->
+          <div class="lg:col-span-5 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <h2 class="text-base font-bold text-gray-900">Drive Setup</h2>
+              <p class="text-xs text-gray-500 mt-1 mb-5">Update the active donation date and total food packets needed.</p>
+
+              <form onsubmit="handleUpdateDrive(event)" class="space-y-4">
+                <div>
+                  <label for="admin-drive-date" class="block text-xs font-semibold text-gray-700 mb-1.5">Donation Drive Date</label>
+                  <input
+                    id="admin-drive-date"
+                    type="date"
+                    required
+                    value="${escapeHtml(m.date)}"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white"
+                  />
+                </div>
+                <div>
+                  <label for="admin-target-packets" class="block text-xs font-semibold text-gray-700 mb-1.5">Target Number of Food Packets</label>
+                  <input
+                    id="admin-target-packets"
+                    type="number"
+                    min="1"
+                    required
+                    value="${m.target}"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition-colors shadow-sm"
+                >
+                  Save Drive Details
+                </button>
+              </form>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-5 pt-4 border-t border-gray-100">
+              Changes immediately update the Home, Donor, and Volunteer views.
+            </p>
+          </div>
+
+          <!-- Pie Chart Card -->
+          <div class="lg:col-span-7 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Donation Progress</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Percentage of target food packets donated vs. remaining</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                ${m.percent}% Donated
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 items-center gap-6">
+              <div class="relative w-full max-w-[240px] h-[220px] mx-auto">
+                <canvas id="donationPieChart"></canvas>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    <span class="text-sm font-medium text-gray-800">Donated</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="block text-sm font-bold text-gray-900">${m.donated} pkts</span>
+                    <span class="block text-[11px] font-semibold text-emerald-700">${m.percent}%</span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-200">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-gray-300"></span>
+                    <span class="text-sm font-medium text-gray-800">Remaining</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="block text-sm font-bold text-gray-900">${m.remaining} pkts</span>
+                    <span class="block text-[11px] font-semibold text-gray-500">${m.remainingPercent}%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Donors Details Table -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-gray-900">Donors Details</h2>
+              <p class="text-xs text-gray-500">Registered food packet pledges for ${escapeHtml(formatDisplayDate(m.date))}</p>
+            </div>
+            <span class="text-xs font-semibold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-full">${donors.length} total</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-500 border-b border-gray-100">
+                <tr>
+                  <th class="px-6 py-3 font-semibold">Donor Name</th>
+                  <th class="px-6 py-3 font-semibold">Mobile Number</th>
+                  <th class="px-6 py-3 font-semibold text-right">Packets Donated</th>
+                  <th class="px-6 py-3 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${donors.length === 0 ? `
+                  <tr>
+                    <td colspan="4" class="px-6 py-8 text-center text-gray-400 text-sm">No donors have pledged packets yet.</td>
+                  </tr>
+                ` : donors.map((d) => `
+                  <tr class="hover:bg-gray-50/70 transition-colors">
+                    <td class="px-6 py-3.5 font-medium text-gray-900">${escapeHtml(d.name)}</td>
+                    <td class="px-6 py-3.5 text-gray-600 font-mono text-xs">+91 ${escapeHtml(d.phone)}</td>
+                    <td class="px-6 py-3.5 text-right">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-saffron-50 text-saffron-600 border border-saffron-100">
+                        ${Number(d.packets)} packets
+                      </span>
+                    </td>
+                    <td class="px-6 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onclick="handleDeleteDonor('${d.id}')"
+                        class="text-xs font-medium text-red-500 hover:text-red-700 transition-colors"
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Volunteers Details Table -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-gray-900">Volunteers Details</h2>
+              <p class="text-xs text-gray-500">Volunteers assigned to packing or food distribution</p>
+            </div>
+            <span class="text-xs font-semibold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-full">${volunteers.length} total</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-500 border-b border-gray-100">
+                <tr>
+                  <th class="px-6 py-3 font-semibold">Volunteer Name</th>
+                  <th class="px-6 py-3 font-semibold">Mobile Number</th>
+                  <th class="px-6 py-3 font-semibold">Selected Task</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${volunteers.length === 0 ? `
+                  <tr>
+                    <td colspan="3" class="px-6 py-8 text-center text-gray-400 text-sm">No volunteers have registered yet.</td>
+                  </tr>
+                ` : volunteers.map((v) => `
+                  <tr class="hover:bg-gray-50/70 transition-colors">
+                    <td class="px-6 py-3.5 font-medium text-gray-900">${escapeHtml(v.name)}</td>
+                    <td class="px-6 py-3.5 text-gray-600 font-mono text-xs">+91 ${escapeHtml(v.phone)}</td>
+                    <td class="px-6 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        v.role === 'Packing Only'
+                          ? 'bg-gray-100 text-gray-800'
+                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      }">
+                        ${escapeHtml(v.role)}
+                      </span>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // Render Chart.js Pie Chart after DOM insertion
+      setTimeout(() => renderPieChart(m.donated, m.remaining), 0);
+    }
+
+    function renderPieChart(donated, remaining) {
+      const canvas = document.getElementById('donationPieChart');
+      if (!canvas) return;
+
+      if (pieChartInstance) {
+        pieChartInstance.destroy();
+      }
+
+      const total = donated + remaining;
+      const chartData = total === 0 ? [0, 1] : [donated, remaining];
+
+      pieChartInstance = new Chart(canvas, {
+        type: 'pie',
+        data: {
+          labels: ['Donated Packets', 'Remaining Packets'],
+          datasets: [{
+            data: chartData,
+            backgroundColor: ['#10b981', '#e5e7eb'],
+            borderColor: '#ffffff',
+            borderWidth: 2,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed;
+                  const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+                  return ` ${ctx.label}: ${total === 0 ? 0 : val} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function handleUpdateDrive(event) {
+      event.preventDefault();
+      const date = document.getElementById('admin-drive-date').value;
+      const targetPackets = parseInt(document.getElementById('admin-target-packets').value, 10);
+
+      if (!date || isNaN(targetPackets) || targetPackets < 1) {
+        showToast('Please enter a valid date and target packet count.', 'error');
+        return;
+      }
+
+      saveDrive({ date, targetPackets });
+      showToast('Drive details updated successfully.', 'success');
+      renderAll();
+    }
+
+    function handleDeleteDonor(id) {
+      const donors = getDonors().filter((d) => d.id !== id);
+      saveDonors(donors);
+      showToast('Donor entry removed.', 'info');
+      renderAll();
+    }
+
+    function handleResetDemoData() {
+      localStorage.setItem(STORAGE_KEYS.DRIVE, JSON.stringify(DEFAULT_DRIVE));
+      localStorage.setItem(STORAGE_KEYS.DONORS, JSON.stringify(DEFAULT_DONORS));
+      localStorage.setItem(STORAGE_KEYS.VOLUNTEERS, JSON.stringify(DEFAULT_VOLUNTEERS));
+      showToast('Demo data restored to defaults.', 'info');
+      renderAll();
+    }
+
+    /* =========================================================================
+       3. DONOR VIEW
+       ========================================================================= */
+    function renderDonor() {
+      const el = document.getElementById('view-donor');
+      const session = getSessions().donor;
+
+      if (!session) {
+        el.innerHTML = renderOtpLoginCard('donor');
+        return;
+      }
+
+      const m = getMetrics();
+      const myPledges = getDonors().filter((d) => d.phone === session.phone);
+      const myTotal = myPledges.reduce((s, d) => s + Number(d.packets), 0);
+      const isTargetReached = m.remaining === 0 && m.target > 0;
+
+      el.innerHTML = `
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-gray-900">Donor Portal</h1>
+          <p class="text-sm text-gray-500">Welcome back, <strong class="text-gray-800">${escapeHtml(session.name)}</strong>. Pledge packed food for the upcoming drive.</p>
+        </div>
+
+        <!-- Drive Summary Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Drive Date</span>
+            <p class="text-sm font-bold text-gray-900 mt-1">${escapeHtml(formatDisplayDate(m.date))}</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Target Packets</span>
+            <p class="text-xl font-bold text-gray-900 mt-0.5">${m.target}</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Donated So Far</span>
+            <p class="text-xl font-bold text-emerald-600 mt-0.5">${m.donated}</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Remaining Needed</span>
+            <p class="text-xl font-bold text-saffron-600 mt-0.5">${m.remaining}</p>
+          </div>
+        </div>
+
+        <!-- Pledge Form Card -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+          ${isTargetReached ? `
+            <div class="text-center py-6">
+              <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <h2 class="text-lg font-bold text-gray-900">Target Reached!</h2>
+              <p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">
+                Thank you! All <strong>${m.target}</strong> food packets for the drive on ${escapeHtml(formatDisplayDate(m.date))} have been pledged.
+              </p>
+            </div>
+          ` : `
+            <h2 class="text-base font-bold text-gray-900">Pledge Food Packets</h2>
+            <p class="text-xs text-gray-500 mt-1 mb-5">
+              You can donate between <strong>1</strong> and <strong>${m.remaining}</strong> packets.
+            </p>
+
+            <form onsubmit="handleSubmitDonation(event)" class="space-y-4 max-w-md">
+              <div>
+                <label for="donor-packets-input" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                  Number of Packets to Donate
+                </label>
+                <input
+                  id="donor-packets-input"
+                  type="number"
+                  min="1"
+                  max="${m.remaining}"
+                  required
+                  placeholder="Enter packet count (max ${m.remaining})"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white"
+                />
+              </div>
+
+              <p id="donor-form-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2"></p>
+
+              <button
+                type="submit"
+                class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition-colors shadow-sm"
+              >
+                Confirm Donation Pledge
+              </button>
+            </form>
+          `}
+        </div>
+
+        <!-- Logged-in Donor's Own Pledge Status -->
+        ${myPledges.length > 0 ? `
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-emerald-900">Your Pledge Confirmation</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white">
+                Total: ${myTotal} packets
+              </span>
+            </div>
+            <ul class="space-y-1.5 text-xs text-emerald-800">
+              ${myPledges.map((p) => `
+                <li class="flex items-center justify-between bg-white/80 rounded-lg px-3 py-2 border border-emerald-100">
+                  <span>${escapeHtml(p.name)} (+91 ${escapeHtml(p.phone)})</span>
+                  <span class="font-bold">${p.packets} packets</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function handleSubmitDonation(event) {
+      event.preventDefault();
+      const session = getSessions().donor;
+      if (!session) return;
+
+      const input = document.getElementById('donor-packets-input');
+      const errEl = document.getElementById('donor-form-error');
+      const m = getMetrics();
+      const count = parseInt(input.value, 10);
+
+      if (isNaN(count) || count <= 0) {
+        errEl.textContent = 'Please enter a valid number greater than 0.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (count > m.remaining) {
+        errEl.textContent = `Only ${m.remaining} packet(s) remain needed to reach the target of ${m.target}. Please enter ${m.remaining} or fewer.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const donors = getDonors();
+      donors.unshift({
+        id: 'd-' + Date.now(),
+        name: session.name,
+        phone: session.phone,
+        packets: count,
+        createdAt: new Date().toISOString()
+      });
+      saveDonors(donors);
+
+      showToast(`Thank you! Your pledge of ${count} food packets has been recorded.`, 'success');
+      renderAll();
+    }
+
+    /* =========================================================================
+       4. VOLUNTEER VIEW
+       ========================================================================= */
+    function renderVolunteer() {
+      const el = document.getElementById('view-volunteer');
+      const session = getSessions().volunteer;
+
+      if (!session) {
+        el.innerHTML = renderOtpLoginCard('volunteer');
+        return;
+      }
+
+      const m = getMetrics();
+      const existing = getVolunteers().find((v) => v.phone === session.phone);
+      if (existing && !selectedVolunteerRole) {
+        selectedVolunteerRole = existing.role;
+      }
+
+      el.innerHTML = `
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-gray-900">Volunteer Portal</h1>
+          <p class="text-sm text-gray-500">Welcome, <strong class="text-gray-800">${escapeHtml(session.name)}</strong>. Choose how you would like to serve.</p>
+        </div>
+
+        <!-- Drive Context Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Drive Date</span>
+            <p class="text-sm font-bold text-gray-900 mt-1">${escapeHtml(formatDisplayDate(m.date))}</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Target Packets</span>
+            <p class="text-xl font-bold text-gray-900 mt-0.5">${m.target}</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs text-gray-500 font-medium">Donated So Far</span>
+            <p class="text-xl font-bold text-emerald-600 mt-0.5">${m.donated} packets</p>
+          </div>
+        </div>
+
+        ${existing ? `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Registration Confirmed</span>
+              <p class="text-sm font-bold text-emerald-900 mt-0.5">
+                You are opted in for: <span class="underline">${escapeHtml(existing.role)}</span>
+              </p>
+            </div>
+            <span class="text-xs text-emerald-700 font-medium">You can update your choice below anytime.</span>
+          </div>
+        ` : ''}
+
+        <!-- Role Selection Card -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-base font-bold text-gray-900">Select Your Seva Role (Choose Only One)</h2>
+          <p class="text-xs text-gray-500 mt-1 mb-5">Please pick either packing or distribution so our admin can coordinate smoothly.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <!-- Packing Only -->
+            <button
+              type="button"
+              onclick="selectVolunteerRole('Packing Only')"
+              class="text-left p-5 rounded-2xl border border-gray-200 transition-all ${
+                selectedVolunteerRole === 'Packing Only' ? 'role-option-selected' : 'hover:border-gray-300 bg-white'
+              }"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-9 h-9 rounded-xl bg-gray-100 text-gray-800 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                  </svg>
+                </div>
+                <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                  selectedVolunteerRole === 'Packing Only' ? 'border-gray-900' : 'border-gray-300'
+                }">
+                  ${selectedVolunteerRole === 'Packing Only' ? '<span class="w-2.5 h-2.5 rounded-full bg-gray-900"></span>' : ''}
+                </span>
+              </div>
+              <h3 class="text-sm font-bold text-gray-900">Only for Packing</h3>
+              <p class="text-xs text-gray-500 mt-1">Help prepare, label, and pack food boxes cleanly before dispatch.</p>
+            </button>
+
+            <!-- Food Distribution Only -->
+            <button
+              type="button"
+              onclick="selectVolunteerRole('Food Distribution Only')"
+              class="text-left p-5 rounded-2xl border border-gray-200 transition-all ${
+                selectedVolunteerRole === 'Food Distribution Only' ? 'role-option-selected' : 'hover:border-gray-300 bg-white'
+              }"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                  </svg>
+                </div>
+                <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                  selectedVolunteerRole === 'Food Distribution Only' ? 'border-gray-900' : 'border-gray-300'
+                }">
+                  ${selectedVolunteerRole === 'Food Distribution Only' ? '<span class="w-2.5 h-2.5 rounded-full bg-gray-900"></span>' : ''}
+                </span>
+              </div>
+              <h3 class="text-sm font-bold text-gray-900">Only for Food Distribution</h3>
+              <p class="text-xs text-gray-500 mt-1">Help distribute the packed food packets to people in need on drive day.</p>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="handleSaveVolunteerRole()"
+            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition-colors shadow-sm"
+          >
+            ${existing ? 'Update My Role' : 'Confirm Volunteer Registration'}
+          </button>
+        </div>
+      `;
+    }
+
+    function selectVolunteerRole(role) {
+      selectedVolunteerRole = role;
+      renderVolunteer();
+    }
+
+    function handleSaveVolunteerRole() {
+      const session = getSessions().volunteer;
+      if (!session) return;
+
+      const volunteers = getVolunteers();
+      const idx = volunteers.findIndex((v) => v.phone === session.phone);
+
+      if (idx >= 0) {
+        volunteers[idx].name = session.name;
+        volunteers[idx].role = selectedVolunteerRole;
+      } else {
+        volunteers.unshift({
+          id: 'v-' + Date.now(),
+          name: session.name,
+          phone: session.phone,
+          role: selectedVolunteerRole,
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      saveVolunteers(volunteers);
+      showToast(`Registered for "${selectedVolunteerRole}". Thank you for volunteering!`, 'success');
+      renderAll();
+    }
+
+    /* =========================================================================
+       MASTER RENDER & INITIALIZATION
+       ========================================================================= */
+    function renderAll() {
+      renderHeaderSession();
+      renderHome();
+      renderAdmin();
+      renderDonor();
+      renderVolunteer();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initDemoDataIfEmpty();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
